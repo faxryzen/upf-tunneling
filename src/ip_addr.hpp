@@ -1,8 +1,8 @@
-#ifndef IP_ADDR
-#define IP_ADDR
+#ifndef IP_ADDR_HPP
+#define IP_ADDR_HPP
 
 #include <iostream>
-#include <iomanip>
+#include <format>
 #include <cstdint>
 
 namespace sav
@@ -11,18 +11,16 @@ namespace sav
 struct ip
 {
     uint8_t addr[4];
-};
 
-std::ostream& operator<<(std::ostream& out, const ip& ip)
-{
-    out << ip.addr[0];
-    for (int i = 1; i < 4; ++i)
+    bool operator==(const ip& o) const
     {
-        out << "." << ip.addr[i];
+        return std::memcmp(addr, o.addr, 4) == 0;
     }
-    return out;
-}
-
+    std::string toString() const
+    {
+        return std::format("{}.{}.{}.{}", addr[0], addr[1], addr[2], addr[3]);
+    }
+};
 } // namespace sav
 
 #endif

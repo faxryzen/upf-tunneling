@@ -1,5 +1,5 @@
-#ifndef MAC_ADDR
-#define MAC_ADDR
+#ifndef MAC_ADDR_HPP
+#define MAC_ADDR_HPP
 
 #include <iostream>
 #include <iomanip>

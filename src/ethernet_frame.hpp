@@ -1,5 +1,5 @@
-#ifndef ETHERNET_FRAME
-#define ETHERNET_FRAME
+#ifndef ETHERNET_FRAME_HPP
+#define ETHERNET_FRAME_HPP
 
 #include "mac_addr.hpp"
 
@@ -12,43 +12,33 @@
 
 namespace sav
 {
-struct EthernetHeader
+struct ethernet_header_t
 {
     MAC      dst;
     MAC      src;
     uint16_t type;
 };
 
-class EthernetFrame
+struct ethernet_frame_t
 {
-    std::optional<EthernetHeader> header;
-    std::span<const uint8_t>      payload;
+    ethernet_header_t        header;
+    std::span<const uint8_t> payload;
 
-public:
-    static std::optional<EthernetFrame> parse(std::span<const uint8_t> data)
+    static std::optional<ethernet_frame_t> decode(std::span<const uint8_t> data)
     {
         if (data.size() < 14)
         {
             return std::nullopt;
         }
-        EthernetFrame frame;
-        if (!frame.header) { frame.header.emplace(); }
-        std::memcpy(std::addressof(frame.header->dst), data.data(), 6);
-        std::memcpy(std::addressof(frame.header->src), data.data() + 6, 6);
-        std::memcpy(std::addressof(frame.header->type), data.data() + 12, 2);
-        frame.header->type = ntohs(frame.header->type);
+        ethernet_frame_t frame;
+        std::memcpy(std::addressof(frame.header.dst), data.data(), 6);
+        std::memcpy(std::addressof(frame.header.src), data.data() + 6, 6);
+        std::memcpy(std::addressof(frame.header.type), data.data() + 12, 2);
+        frame.header.type = ntohs(frame.header.type);
 
         frame.payload = data.subspan(14);
         return frame;
     }
-
-    void log()
-    {
-        std::cout << "Received message from " << header->src << " to " << header->dst << "\n";
-    }
-    EthernetHeader& refHeader() { return header.value(); }
-    std::optional<EthernetHeader> getHeader() noexcept { return header; }
-    std::span<const uint8_t> getPayload() { return payload; }
 };
 } // namespace sav
 
