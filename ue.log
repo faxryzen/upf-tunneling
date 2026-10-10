@@ -1,0 +1,5 @@
+FakeUe: 2026-10-10 16:51:21,847 - INFO - Fake ue started
+FakeUe: 2026-10-10 16:51:21,847 - INFO - Created UE 192.168.7.1 TEID_dl=2 TEID_ul=3
+FakeUe: 2026-10-10 16:51:21,847 - INFO - Created UE 192.168.7.2 TEID_dl=4 TEID_ul=5
+FakeUe: 2026-10-10 16:51:21,847 - INFO - Created UE 192.168.7.3 TEID_dl=6 TEID_ul=7
+FakeUe: 2026-10-10 16:51:21,847 - INFO - Created UE 192.168.7.4 TEID_dl=8 TEID_ul=9
