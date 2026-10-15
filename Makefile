@@ -1,17 +1,30 @@
 CXX = g++
-CXXFLAGS = -std=c++20 -Wall -Wextra -O3
+CXXFLAGS = -std=c++20 -Wall -Wextra -O3 -MMD -MP
+INCLUD = -I./libs -I./src
 
 TARGET = tun
-SRCS = src/tun.cpp
-OBJS = $(SRCS:.cpp=.o)
+SRCS = $(wildcard src/*.cpp)
+OBJS = $(patsubst %.cpp, out/%.o, $(SRCS))
+UT_OBJS  = $(patsubst %.cpp, out/%.o, $(wildcard src/ut/*.cpp))
+CORE_OBJS = $(filter-out out/src/tun.o, $(OBJS))
 
-all: $(TARGET)
+all: out/$(TARGET)
 
-$(TARGET): $(OBJS)
-	$(CXX) $(CXXFLAGS) -o $(TARGET) $(OBJS)
+out/$(TARGET): $(OBJS)
+	$(CXX) $(CXXFLAGS) $(INCLUD) -o $@ $(OBJS)
 
-%.o: %.cpp
-	$(CXX) $(CXXFLAGS) -c $< -o $@
+out/%.o: %.cpp
+	@mkdir -p $(dir $@)
+	$(CXX) $(CXXFLAGS) $(INCLUD) -c $< -o $@
+
+# for unit tests:
+ut-types: out/src/ut/types.o $(CORE_OBJS)
+	@mkdir -p out
+	$(CXX) $(CXXFLAGS) $(INCLUD) -o out/ut-types $^ $(LIBS)
+	@echo "================ RUNNING TEST: types ================"
+	@./out/ut-types
 
 clean:
-	rm -f $(OBJS) $(TARGET)
+	rm -rf out
+
+-include $(OBJS:.o=.d) $(UT_OBJS:.o=.d)

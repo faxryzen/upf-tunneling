@@ -1,5 +1,5 @@
 PING 192.168.7.1 (192.168.7.1) from 192.168.5.1 dn_veth: 56(84) bytes of data.
 
 --- 192.168.7.1 ping statistics ---
-9 packets transmitted, 0 received, 100% packet loss, time 8178ms
+7 packets transmitted, 0 received, 100% packet loss, time 6131ms
 
