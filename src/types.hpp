@@ -13,8 +13,6 @@
 
 #include <med/med.hpp>
 
-namespace sav
-{
 
 struct MAC: med::value<med::bytes<6>>
 {
@@ -91,7 +89,7 @@ struct sendMAC: MAC {};
 struct trgMAC:  MAC {};
 struct sendIP:  ip {};
 struct trgIP:   ip {};
-
+namespace protocol {
 struct ARP: med::sequence<
     med::mandatory<hardType>,
     med::mandatory<protType>,
@@ -122,18 +120,17 @@ struct any_tag : med::value<uint16_t>
 
 template <uint16_t TAG>
 using T = med::value<med::fixed<TAG, uint16_t>>;
-struct L3Payload: med::choice<
+struct L3_Payload: med::choice<
     med::mandatory<T<ETH_P_ARP>, ARP>,
     med::mandatory<T<ETH_P_IP>, IPv4>,
-    med::mandatory<sav::any_tag, Unsupported>>
+    med::mandatory<any_tag, Unsupported>>
 {};
 
-struct EthernetFrame: med::sequence<
+struct Ethernet: med::sequence<
     med::mandatory<DstMac>,
     med::mandatory<SrcMac>,
-    med::mandatory<L3Payload>>
+    med::mandatory<L3_Payload>>
 {};
-
-} // namespace sav
+}  // namespace protocol
 
 #endif

@@ -1,0 +1,12 @@
+PING 192.168.7.1 (192.168.7.1) from 192.168.5.1 dn_veth: 56(84) bytes of data.
+64 bytes from 192.168.7.1: icmp_seq=1 ttl=64 time=1029 ms
+64 bytes from 192.168.7.1: icmp_seq=2 ttl=64 time=3.01 ms
+64 bytes from 192.168.7.1: icmp_seq=3 ttl=64 time=1.43 ms
+64 bytes from 192.168.7.1: icmp_seq=4 ttl=64 time=1.52 ms
+64 bytes from 192.168.7.1: icmp_seq=5 ttl=64 time=1.28 ms
+64 bytes from 192.168.7.1: icmp_seq=6 ttl=64 time=1.23 ms
+64 bytes from 192.168.7.1: icmp_seq=7 ttl=64 time=1.65 ms
+
+--- 192.168.7.1 ping statistics ---
+7 packets transmitted, 7 received, 0% packet loss, time 6033ms
+rtt min/avg/max/mdev = 1.227/148.415/1028.795/359.413 ms, pipe 2
