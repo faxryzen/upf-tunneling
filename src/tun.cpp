@@ -81,19 +81,19 @@ public:
         med::decoder_context<> decCtx;
         decCtx.reset(data.data(), 4096);
 
-        protocol::Ethernet frame;
+        protocol::ethernet::frame frame;
         decode(med::octet_decoder(decCtx), frame);
 
         if (!frame.is_set()) {
             std::cerr << "Received packet dropped: error parsing ethernet frame\n";
             return;
         }
-        if (auto const* req = frame.get<protocol::L3_Payload>().get<protocol::ARP>()) { // protocol::L3Payload cringe 
-            if (req->get<opcode>().get_encoded() != 1) { // opcode cringe
+        if (auto const* req = frame.get<protocol::ethernet::ie::payload>().get<protocol::arp::packet>()) {
+            if (req->get<protocol::arp::ie::opcode>().get_encoded() != 1) { // opcode cringe
                 std::cerr << "Received packet dropped: error parsing ARP-request\n";
                 return;
             }
-            std::string targetStr = req->get<trgIP>().print();
+            std::string targetStr = req->get<protocol::arp::ie::target_ip>().print();
             std::cout << "Someone is asking about " << targetStr << "\n";
             asio::co_spawn(executor, handlePacket(*req), asio::detached);
         } else {
@@ -102,22 +102,22 @@ public:
         }
     }
 
-    asio::awaitable<void> handlePacket(protocol::ARP packet) {
+    asio::awaitable<void> handlePacket(protocol::arp::packet packet) {
         uint8_t buffer[4096];
         med::encoder_context<> encCtx{buffer, sizeof(buffer)};
         med::octet_encoder encoder{encCtx};
 
-        protocol::ARP arpReply{packet};
-        arpReply.ref<opcode>().set(2);
-        arpReply.ref<sendMAC>().set(macAddress_.get());
-        arpReply.ref<sendIP>().set(packet.get<trgIP>().get());
-        arpReply.ref<trgMAC>().set(packet.get<sendMAC>().get());
-        arpReply.ref<trgIP>().set(packet.get<sendIP>().get());
+        protocol::arp::packet arpReply{packet};
+        arpReply.ref<protocol::arp::ie::opcode>().set(2);
+        arpReply.ref<protocol::arp::ie::sender_mac>().set(macAddress_.get());
+        arpReply.ref<protocol::arp::ie::sender_ip>().set(packet.get<protocol::arp::ie::target_ip>().get());
+        arpReply.ref<protocol::arp::ie::target_mac>().set(packet.get<protocol::arp::ie::sender_mac>().get());
+        arpReply.ref<protocol::arp::ie::target_ip>().set(packet.get<protocol::arp::ie::sender_ip>().get());
 
-        protocol::Ethernet frame;
-        frame.ref<DstMac>().set(packet.get<sendMAC>().get());
-        frame.ref<SrcMac>().set(macAddress_.get());
-        frame.ref<protocol::L3_Payload>().ref<protocol::ARP>() = arpReply;
+        protocol::ethernet::frame frame;
+        frame.ref<protocol::ethernet::ie::dst_mac>().set(packet.get<protocol::arp::ie::sender_mac>().get());
+        frame.ref<protocol::ethernet::ie::src_mac>().set(macAddress_.get());
+        frame.ref<protocol::ethernet::ie::payload>().ref<protocol::arp::packet>() = arpReply;
 
         encode(encoder, frame);
         auto size = encCtx.buffer().get_offset();
@@ -132,7 +132,14 @@ public:
 private:
     asio::generic::raw_protocol::socket socket_;
     std::string ifaceName_;
-    MAC macAddress_{};
+    protocol::mac_addr macAddress_{};
+
+    // std::unordered_map<protocol::IPv4, sav::ue_t&> ueContext{
+    //     {make_address_v4(ue1.addr.toString()), ue1},
+    //     {make_address_v4(ue2.addr.toString()), ue2},
+    //     {make_address_v4(ue3.addr.toString()), ue3},
+    //     {make_address_v4(ue4.addr.toString()), ue4},
+    // };
 };
 
 int main()
